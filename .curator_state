@@ -1,0 +1,9 @@
+{
+  "last_report_path": "/home/ae/.hermes/logs/curator/20260523-080623",
+  "last_run_at": "2026-05-23T08:06:23.267241+00:00",
+  "last_run_duration_seconds": 84.719704,
+  "last_run_summary": "auto: no changes; llm: **Consolidation pass complete.**\n\nProcessed the dominant prefix cluster `autonomous-*` / `revenue-*` / `monetisation-*` / `cash-os` (9 members total). These were all variants of the same class-level concept: one-person autonomous cash-flow …\narchived 8 skill(s):\n  • autonomous-monetisation → autonomous-cash-os\n  • autonomous-monetisation-pipeline → autonomous-cash-os\n  • autonomous-revenue-engine → autonomous-cash-os\n  • autonomous-revenue-execution → autonomous-cash-os\n  • autonomous-revenue-system → autonomous-cash-os\n  • monetisation-inventory → autonomous-cash-os\n  • sovereign-cash-os → autonomous-cash-os\n  • dashboard-diagnosis — pruned (stale)\nfull report: hermes curator status\nkeep an umbrella stable: hermes curator pin autonomous-cash-os",
+  "last_run_summary_shown_at": "2026-05-23T08:06:23.267241+00:00",
+  "paused": false,
+  "run_count": 3
+}

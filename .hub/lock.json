@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "installed": {
+    "caveman": {
+      "source": "url",
+      "identifier": "https://raw.githubusercontent.com/JuliusBrussee/caveman/main/skills/caveman/SKILL.md",
+      "trust_level": "community",
+      "scan_verdict": "safe",
+      "content_hash": "sha256:6a93e68b5d843ab6",
+      "install_path": "autonomous-ai-agents/caveman",
+      "files": [
+        "SKILL.md"
+      ],
+      "metadata": {
+        "url": "https://raw.githubusercontent.com/JuliusBrussee/caveman/main/skills/caveman/SKILL.md",
+        "awaiting_name": false
+      },
+      "installed_at": "2026-05-19T04:17:24.481961+00:00",
+      "updated_at": "2026-05-19T04:17:24.481966+00:00"
+    }
+  }
+}

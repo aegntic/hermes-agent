@@ -1,0 +1,67 @@
+{
+  "channel": {
+    "name": "Systemic Brief",
+    "handle": "@SystemicBrief",
+    "tagline": "How systems actually work",
+    "positioning": "Revealing the hidden mechanics of financial and economic systems — what's really happening beneath the surface narratives"
+  },
+  "audience": {
+    "age": "25-45",
+    "demographic": "Professionals, investors, engineers, curious minds with disposable income",
+    "psychographic": "People who suspect they're being sold surface-level explanations and want to understand the real mechanisms"
+  },
+  "tone": {
+    "voice": "Clinical precision with narrative momentum. Not sensational, not academic. Like a smart colleague explaining something they've spent years understanding.",
+    "banned_phrases": [
+      "in this video",
+      "today we're going to",
+      "smash that like",
+      "let's dive in",
+      "without further ado",
+      "you won't believe",
+      "interestingly",
+      "it's worth noting",
+      "what's fascinating is"
+    ]
+  },
+  "format": {
+    "type": "Documentary explainer",
+    "duration_min": 12,
+    "duration_max": 16,
+    "words_per_minute": 150,
+    "segments_min": 15,
+    "segments_max": 22,
+    "frequency": "2 videos per week",
+    "visual_style": "Dark theme (#0D0D0D background), data visualization heavy, stock footage b-roll, motion graphics for mechanism diagrams. Institutional noir aesthetic.",
+    "voiceover": "Edge-TTS: en-US-GuyNeural at +5% rate. Grok TTS via browser automation (WIP)."
+  },
+  "colors": {
+    "background": "#0D0D0D",
+    "primary_text": "#E8E8E8",
+    "accent_teal": "#00C9A7",
+    "accent_warm": "#FF6B35",
+    "data_blue": "#4D9DE0",
+    "secondary_text": "#8C8C8C"
+  },
+  "revenue_model": {
+    "adsense_rpm": "$18-35",
+    "adsense_monthly_target": "$5-10K at 200-400K views/mo",
+    "sponsorships": "$2-5K per integration at 50K+ subscribers (fintech, trading platforms, data tools)",
+    "affiliate": "Trading platforms, research subscriptions, financial tools",
+    "digital_products": "The Systems Library — frameworks, models, decision tools (future)"
+  },
+  "thumbnail_style": {
+    "dimensions": "1280x720",
+    "background": "Dark (#0D0D0D) with subtle data grid pattern",
+    "elements": [
+      "Top accent line (6px, teal #00C9A7)",
+      "Left accent bar (8px wide, teal #00C9A7)",
+      "Title text in primary white (#E8E8E8), left-aligned",
+      "Channel name 'SYSTEMIC BRIEF' in teal, below title",
+      "Bottom-right accent bar (warm orange #FF6B35)",
+      "4 data dots pattern in bottom right (3 blue, 1 teal)"
+    ],
+    "typography": "Noto Sans Bold 64px for title, Noto Sans Regular 28px for channel name",
+    "title_line_max_chars": 28
+  }
+}
