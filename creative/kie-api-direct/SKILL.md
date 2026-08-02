@@ -209,7 +209,7 @@ with open("output.mp4", "wb") as f:
 
 ## Source Reference
 
-Read `~/AUTEUR/auteur/providers/kie.py` for authoritative endpoint structure:
+Read the AUTEUR source at `~/AUTEUR/auteur/providers/kie.py` (or wherever AUTEUR is installed) for authoritative endpoint structure:
 - `_submit_endpoint()` → `/jobs/createTask`
 - `_status_endpoint()` → `/jobs/recordInfo`
 - `_build_kling_video_input()` → payload structure

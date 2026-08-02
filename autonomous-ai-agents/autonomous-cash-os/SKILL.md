@@ -46,5 +46,28 @@ Prioritize actions that produce real money or customer-facing movement in 24-48h
 ### Monetisation Inventory & Surface Classification
 Build numbered hierarchical inventories of personal creative/intellectual output. Split "My Work" vs "Not My Work" (exclude client work, keys, sensitive data). Use iterative numbered tree reviews; expand only on explicit user request. Maintain sequential numbering across categories. Store classification in `~/.hermes/monetisation-config.json`.
 
-### Sovereign / Engine Patterns
+### Auto Sov Ops / Engine Patterns
 Emphasize extreme leverage, systems-over-labor, 24-48h cash cycles, Factory droids + compound-engineering + caveman copy. Every sale must improve the template library. Real payment rails (Stripe) and X distribution are non-negotiable first-class components.
+
+**Paths (renamed 2026-07-15):** lab OS = `/home/ae/AE/01_Laboratory/auto-sov-ops` (was `sovereign-operator`). Runtime package = `obsidian-indexer` → `src.auto_sov_ops`, DB `config/auto-sov-ops.db`. Resolve legacy "sovereign-operator" to auto-sov-ops unless user means the old GitHub name. Bulk renames → skill `product-identifier-rename`.
+
+### Autonomous Execution Protocol (absorbed from autonomous-execution)
+Never state "executing now", "working on it", or "this will run" without an immediate, visible tool call that produces observable progress or output in the same turn.
+
+When User Requests Long Autonomous Runs
+- Only emit statements that are immediately followed by tool calls.
+- Prefer real file output, video generation, or concrete results over plans, command lists, or "ready to" scaffolding.
+- If the task cannot produce the desired artifact (e.g. video) in the current step, state the exact blocker and the smallest next concrete action — do not promise future phases.
+
+Communication Style
+- Short status only after tool results.
+- No filler phrases that sound like progress without action.
+- When user corrects approach mid-session, embed the correction into this skill immediately.
+
+Pitfalls to Avoid
+- Vague forward-looking statements ("I am building X that will produce Y").
+- Treating command emission or dataset prep as the end goal when user has asked for final artifacts (video, rendered output, etc.).
+- Over-promising autonomous completion when the actual generation step requires interactive notebooks or external quotas.
+
+Related Skills
+- autonomous-youtube-pipeline (primary consumer of this behavior)

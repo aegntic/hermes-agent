@@ -492,6 +492,35 @@ Some shell-hook integrations require explicit allowlisting before they fire. Man
 
 To keep the model away from network or media tools entirely, open `hermes tools` and toggle per-platform. Takes effect on next session (`/reset`). See the Tools & Skills section above.
 
+### Companion app launch shortcuts (Odysseus, etc.)
+
+For a companion Python app managed here, use a shell wrapper in `~/.local/bin/<cmd>` instead of one-off `cd` commands. The wrapper must:
+- `cd` into the repo
+- `export PATH="<repo>/.venv/bin:$PATH"`
+- `exec uvicorn app:app --host 127.0.0.1 --port "${APP_PORT:-7000}"` (or the project’s documented default)
+- Preserve passthrough `"$@"` so flags still work
+
+This makes the app launchable from GNOME/Tilix/tmux without recreating activation each time.
+
+### Built-in MCP integration verification
+
+When adding a Python-based built-in MCP server that imports `mcp.server`, verify with the app’s **own venv**, not the system Python. Common failure: `ModuleNotFoundError: No module named 'mcp'` from `/usr/bin/python3` even when a venv exists and `mcp` is installed inside it.
+
+Use the repo-local Python:
+```bash
+"<repo>/.venv/bin/python3" -c "from mcp_servers.<module> import server; print('ok')"
+```
+
+### Built-in Browser MCP package rename (Playwright -> Patchright)
+
+Odysseus and similar wrappers ship Playwright-flavored aliases by default. Prefer `@patchright/mcp@latest` over `@playwright/mcp@latest`. When you do this migration, update:
+- built-in server config files/arrays
+- connection-error copy/messages mentioning the install command
+- admin UI preset constants
+- README install snippets
+
+See `references/odysseus-browser-mcp-migration.md`.
+
 ---
 
 ## Voice & Transcription
@@ -527,6 +556,36 @@ stt:
 | NeuTTS (local) | None (`pip install neutts[all]` + `espeak-ng`) | Free |
 
 Voice commands: `/voice on` (voice-to-voice), `/voice tts` (always voice), `/voice off`.
+
+### Hermes Voice Mode (Absorbed from hermes-voice / hermes-voice-mode)
+
+For hands-free, screen-free interaction using local Whisper. Prioritizes simplicity over complex MCP stacks.
+
+**Core Rule**: Prefer the simplest possible local Whisper loop. User has repeatedly signaled that complexity is the enemy of usability.
+
+**Implementation Priority**:
+1. Verify existing local whisper binary
+2. Minimal record → transcribe → inject loop
+3. Only escalate to servers/MCP if user rejects the simple version
+4. Core Hermes edit only after wrapper is proven insufficient
+
+**Pitfalls**:
+- Never propose multi-step external service registration as the first solution
+- VAD and TTS are optional enhancements
+- User saying "seamless" or "not complex" is a hard constraint
+- CUDA builds often fail — prefer CPU
+- Never leave user with terminal commands to run
+
+**Workflow**:
+1. Check existing whisper binary
+2. Simple arecord + whisper loop
+3. Escalate to MCP only on explicit request
+
+**References** (absorbed):
+- references/local-whisper-loop.md
+- references/voice-preference.md
+
+This section consolidates the narrow voice-mode siblings.
 
 ---
 

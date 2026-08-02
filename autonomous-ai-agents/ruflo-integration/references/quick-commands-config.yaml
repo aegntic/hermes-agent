@@ -1,0 +1,77 @@
+# Quick Commands Config for ruflo
+
+Add to `~/.hermes/config.yaml` under `quick_commands:`:
+
+```yaml
+quick_commands:
+  ruflo:
+    type: exec
+    command: ruflo
+  ruflo:status:
+    type: exec
+    command: ruflo status
+  ruflo:agent-list:
+    type: exec
+    command: ruflo agent list
+  ruflo:agent-spawn:
+    type: exec
+    command: ~/.hermes/scripts/ruflo-wrapper.sh agent-spawn
+  ruflo:swarm-init:
+    type: exec
+    command: ~/.hermes/scripts/ruflo-wrapper.sh swarm-init
+  ruflo:swarm-status:
+    type: exec
+    command: ruflo swarm status
+  ruflo:memory-search:
+    type: exec
+    command: ~/.hermes/scripts/ruflo-wrapper.sh memory-search
+  ruflo:mcp-start:
+    type: exec
+    command: ruflo mcp start
+  ruflo:mcp-stop:
+    type: exec
+    command: ruflo mcp stop
+  ruflo:mcp-status:
+    type: exec
+    command: ruflo mcp status
+  ruflo:autopilot-start:
+    type: exec
+    command: ruflo autopilot start
+  ruflo:autopilot-stop:
+    type: exec
+    command: ruflo autopilot stop
+  ruflo:doctor:
+    type: exec
+    command: ruflo doctor
+  ruflo:daemon-start:
+    type: exec
+    command: ruflo daemon start
+  ruflo:config-list:
+    type: exec
+    command: ruflo config list
+  ruflo:config-get:
+    type: exec
+    command: ~/.hermes/scripts/ruflo-wrapper.sh config-get
+  ruflo:config-set:
+    type: exec
+    command: ~/.hermes/scripts/ruflo-wrapper.sh config-set
+```
+
+## Quick Registration via CLI
+
+```bash
+# Register all at once
+hermes config set quick_commands.ruflo.type exec
+hermes config set quick_commands.ruflo.command "ruflo"
+hermes config set quick_commands.ruflo:status.type exec
+hermes config set quick_commands.ruflo:status.command "ruflo status"
+# ... etc
+```
+
+## Key Points
+
+- `type: exec` = zero-token direct shell execution (no LLM call)
+- Commands with wrapper script (`ruflo-wrapper.sh`) support full arg passthrough
+- Tilde (`~`) expands to `$HOME` at runtime
+- Quick commands checked BEFORE skill commands — take priority
+- 30-second timeout per command

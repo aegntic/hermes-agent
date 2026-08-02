@@ -38,11 +38,24 @@ digraph when_to_use {
 - Multiple subsystems broken independently
 - Each problem can be understood without context from others
 - No shared state between investigations
+- Multi-module feature completion (android vs backend vs core)
 
 **Don't use when:**
 - Failures are related (fix one might fix others)
 - Need to understand full system state
 - Agents would interfere with each other
+
+## Monorepo / multi-module features
+
+Partition by **directory ownership**, not feature id alone:
+
+- One agent → one exclusive path prefix (`android-app/`, `workers-backend/`, `core/`)
+- Chain sequential features that share a package inside a single agent
+- Pin `git add` to that prefix; forbid staging unrelated dirty deletes
+- If user wants push-per-completion: each agent verifies, commits (required author), pushes, returns SHA
+- Parent re-reads shared files and runs the full gate after the batch
+
+Mission-oriented variant: factory-mission-orchestration `references/parallel-mission-e2e-swarms.md`.
 
 ## The Pattern
 
@@ -54,6 +67,8 @@ Group failures by what's broken:
 - File C tests: Abort functionality
 
 Each domain is independent - fixing tool approval doesn't affect abort tests.
+
+For multi-module product work, group by **module tree** the same way.
 
 ### 2. Create Focused Agent Tasks
 
@@ -122,6 +137,18 @@ Return: Summary of what you found and what you fixed.
 
 **❌ Vague output:** "Fix it" - you don't know what changed
 **✅ Specific:** "Return summary of root cause and changes"
+
+**❌ Two agents on same package:** both edit `core/` → lost commits
+**✅ One agent per path prefix; chain same-package features serially inside it
+
+**❌ `git add .` on a dirty monorepo:** sweeps unrelated deletes
+**✅ Path-scoped add list in the agent prompt
+
+**❌ Parent keeps editing files agents still own:** races after dispatch
+**✅ Parent only integrates after batch; re-read agent-touched paths first
+
+**❌ Assume agent commits land in feature order:** push order is racey
+**✅ Parent `git log` after batch and run the combined gate, not each agent's story alone
 
 ## When NOT to Use
 

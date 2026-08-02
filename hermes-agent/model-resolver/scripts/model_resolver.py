@@ -1,8 +1,8 @@
+#!/usr/bin/env python3
 """Model Resolver - Live OpenRouter model intelligence.
 
 Always fetches the current model list so Hermes stays up to date.
 """
-
 import json
 import time
 import urllib.request
@@ -40,24 +40,7 @@ def get_latest_models(limit: int = 20, include_shadow: bool = True) -> List[Dict
                  "mistralai/", "deepseek/", "qwen/")
         return not any(mid.startswith(k) for k in known)
 
-    annotations = {
-        "google/gemini-3.5-flash": {
-            "description": "Fast, cheap, strong reasoning and tool use",
-            "best_for": "High-volume agents, coding, analysis"
-        },
-        "anthropic/claude-opus-4.7": {
-            "description": "Current top-tier reasoning and long context",
-            "best_for": "Complex agent workflows, research, deep coding"
-        },
-        "x-ai/grok-4.3": {
-            "description": "Strong reasoning with large context",
-            "best_for": "Long-context tasks, technical reasoning"
-        },
-        "openrouter/owl-alpha": {
-            "description": "OpenRouter experimental shadow model",
-            "best_for": "Testing unreleased capabilities"
-        },
-    }
+    annotations = {}
 
     sorted_models = sorted(models, key=lambda m: m.get("created", 0), reverse=True)
 
@@ -108,7 +91,7 @@ def print_latest_models(limit: int = 15, include_shadow: bool = True):
                 return f"{YELLOW}${val}{RESET}"
             else:
                 return f"{RED}${val}{RESET}"
-        except:
+        except Exception:
             return cost
 
     print(f"\n{BOLD}Latest Models{RESET}\n")
@@ -125,3 +108,12 @@ def print_latest_models(limit: int = 15, include_shadow: bool = True):
         if m.get("best_for"):
             print(f"   {GRAY}Best for:{RESET} {m['best_for']}")
         print()
+
+
+def main() -> int:
+    print_latest_models()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

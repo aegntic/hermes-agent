@@ -231,12 +231,183 @@ See `references/multi-wallet-ethereum-proxy.md` for the full proxy script and er
 3. **Wrong chain**: RainbowKit auto-switches, but verify `chainId` in `useAccount()`
 4. **Multiple next-server processes**: Kill ALL `next-server` PIDs, not just the first one. Check with `ss -tlnp | grep 3000`
 5. **Multi-wallet conflicts**: See "Multi-Wallet Extension Conflicts" section above
+### Multi-wallet conflicts**: See "Multi-Wallet Extension Conflicts" section above
+6. **App Router global CSS parse failure** (`Module parse failed: Unexpected character '@' (1:0)` or `Unknown word //`): See "App Router Global CSS Pipeline (Next 15 + Tailwind v4)" section below. Full reproduction recipe + working workaround: `references/app-router-css-pipeline.md`.
+
+## App Router Global CSS Pipeline (Next 15 + Tailwind v4)
+
+**Symptom:** With Next.js 15 + Tailwind v4 (`@import "tailwindcss"`, `@theme inline` in `src/app/globals.css`), dev server returns 500 on every route. Error message:
+
+```
+Module parse failed: Unexpected character '@' (1:0)
+> @import "tailwindcss";
+| /* ─── Design Tokens ───
+```
+
+Or after partial fixes, the same chain shows `Unknown word //` at line 1 with output like:
+```
+1 | // Imports
+2 | import ___CSS_LOADER_API_IMPORT___ from "..../css-loader/src/runtime/api.js";
+3 | var ___CSS_LOADER_EXPORT___ = ___CSS_LOADER_API_IMPORT___(true);
+```
+
+**Root cause:** Next.js 15's RSC layer (`app/globals.css` imported from `app/layout.tsx`) runs through only `next-flight-css-loader` in the default chain. It returns a hash placeholder for HMR, but webpack's JS parser sees the raw CSS bytes first and crashes on `@` or `:` characters. Tailwind v4's PostCSS plugin's output (`@layer`/`@property` declarations) breaks the chain.
+
+**Diagnose:** Add a dump rule in `next.config.js` to inspect what the chain actually contains:
+```js
+webpack: (config) => {
+  config.module.rules.forEach((rule, i) => {
+    if (!rule.oneOf) return;
+    rule.oneOf.forEach((sub, j) => {
+      const testStr = sub.test && sub.test.toString();
+      if (!testStr || !testStr.includes("css")) return;
+      const uses = Array.isArray(sub.use) ? sub.use.map((u, k) => {
+        if (typeof u === "object" && u.loader) {
+          const ll = typeof u.loader === "string" ? u.loader.split("/").pop() : "<fn>";
+          return `use[${k}]=${ll}`;
+        }
+        return `use[${k}]=${typeof u}`;
+      }).join(" ") : `use=${typeof sub.use}`;
+      console.log(`R[${i}][${j}] test=${testStr.substring(0, 50)} ${uses}`);
+    });
+  });
+  return config;
+}
+```
+
+You'll see that the App Router global CSS rule in Next 15 only has `next-flight-css-loader` — no `css-loader`/`postcss-loader`.
+
+**Working fix (workaround):** Pre-process `src/app/globals.css` via Tailwind v4 PostCSS at build time, then import the flat output. Plus a webpack hook to force `src/app/**/*.css` through `css-loader` + `postcss-loader`:
+
+```js
+// next.config.js
+const path = require("path");
+const cssLoader = path.resolve("./node_modules/next/dist/build/webpack/loaders/css-loader/src");
+const postcssLoader = path.resolve("./node_modules/next/dist/build/webpack/loaders/postcss-loader/src");
+
+module.exports = {
+  eslint: { ignoreDuringBuilds: true },
+  output: "standalone",
+  webpack: (config) => {
+    // ponytail: prepend a rule that forces every CSS file under src/app/ through
+    // css-loader + postcss-loader with @tailwindcss/postcss so webpack treats
+    // them as CSS modules instead of crashing on raw @-tokens.
+    config.module.rules.unshift({
+      test: /\.css$/,
+      include: [path.resolve("./src/app")],
+      use: [
+        {
+          loader: cssLoader,
+          options: {
+            importLoaders: 1,
+            modules: false,
+            url: false,
+            postcss: () => ({
+              postcss: require("postcss"),
+              postcssWithPlugins: require("postcss")([require("@tailwindcss/postcss")()]),
+            }),
+          },
+        },
+        {
+          loader: postcssLoader,
+          options: {
+            postcss: () => ({
+              postcss: require("postcss"),
+              postcssWithPlugins: require("postcss")([require("@tailwindcss/postcss")()]),
+            }),
+          },
+        },
+      ],
+    });
+    return config;
+  },
+};
+```
+
+**Loader order is the most-counterintuitive part:** `use: [cssLoader, postcssLoader]` reads left-to-right in source, but webpack 5 runs them **right-to-left**. So `postcssLoader` runs first on raw CSS, then `cssLoader` consumes PostCSS's output and converts to a JS module. If you reverse the array to `[postcssLoader, cssLoader]`, the order flips — `cssLoader` runs first, produces `// Imports` JS preamble, then `postcssLoader` chokes on JS comment syntax.
+
+**`options.postcss` factory is required on BOTH loaders** (not just `postcssLoader`):
+- Next's `css-loader` calls `rawOptions.postcss()` internally to compute the `importLoaders` chain
+- `postcss-loader` calls it to get the postcss instance with plugins
+- A bare function `() => ({ postcss, postcssWithPlugins })` works for both
+
+**Why not fix Next.js itself?** Two viable paths: (a) downgrade to Next 14 (last version with the legacy Pages-Dir + App-Router overlap that worked), or (b) pin Tailwind to v3 (v3's `@tailwindcss/postcss` no longer exists; the legacy `tailwindcss` PostCSS plugin is pre-Tailwind v4 and works on Next 15's chain). Both are heavy migrations. The above workaround is minimal.
+
+**Verification:**
+```bash
+curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/whyareyoulikethis
+# Expected: 200
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/
+# Other pages may still 500 if they use Tailwind utility classes — strip Tailwind
+# from globals.css if you only need custom CSS (e.g., a doomscroll hero page).
+```
 
 ## Environment Variables
 
 - `NEXT_PUBLIC_*` vars are baked in at build time — must be set before `npm run build`
 - Non-public vars (e.g., `XAI_API_KEY`, `DATABASE_URL`) are read at runtime
 - `.env.local` overrides `.env` — check both files for conflicts
+- Restart the Next process after any `.env.local` change; running servers keep old env
+
+### Stripe + public BASE_URL (checkout apps)
+
+```bash
+# Shape-only audit — never print full secrets
+python3 - <<'PY'
+from pathlib import Path
+p = Path('.env.local')
+if not p.exists():
+    print('MISSING .env.local'); raise SystemExit(1)
+for line in p.read_text().splitlines():
+    if '=' not in line or line.strip().startswith('#'): continue
+    k,v = line.split('=',1); v=v.strip().strip('"').strip("'")
+    if k.startswith(('STRIPE','NEXT_PUBLIC_STRIPE')) or k in ('NEXT_PUBLIC_BASE_URL','ADMIN_PASS','COMFY_ENDPOINT'):
+        bad = (not v or len(v)<12 or '...' in v or 'placeholder' in v.lower()
+               or (k=='NEXT_PUBLIC_BASE_URL' and ('localhost' in v or not v.startswith('https://'))))
+        print(f"{k}: {'NEEDS_REAL' if bad else 'ok'} len={len(v)}")
+PY
+```
+
+- Checkout success/cancel URLs come from `NEXT_PUBLIC_BASE_URL` — localhost breaks live Stripe return + webhook signing.
+- Pilot: `stripe listen --forward-to http://localhost:3000/api/stripe/webhook` → paste `whsec_…`.
+- Live: webhook on the **same** public HTTPS host as `NEXT_PUBLIC_BASE_URL` for `checkout.session.completed`.
+- Rotate bootstrap admin passwords in config before real traffic.
+
+## Hosting choice: FS-backed / GPU apps vs pure serverless
+
+**Scan first** (before Vercel or CF Pages):
+
+```bash
+rg -n "fs\\.(read|write|append|mkdir|copy)|process\\.cwd\\(\\)|data/jobs|/uploads" app lib --glob '!node_modules'
+```
+
+| Path | When |
+|------|------|
+| **Local Next + tunnel** | Fastest income — keep FS + GPU on the machine |
+| **Named CF Tunnel → sticky hostname** | Same runtime, stable DNS under a CF zone you own |
+| **Vercel / CF Pages alone** | **No** until durable store (R2/S3 + DB) + async worker rewrite |
+
+```bash
+# Ephemeral
+cloudflared tunnel --url http://localhost:3000
+# Sticky
+cloudflared tunnel create APP_NAME
+cloudflared tunnel route dns APP_NAME subdomain.yourzone.com
+cloudflared tunnel run APP_NAME
+```
+
+### Credential inventory (names only)
+
+```bash
+vercel whoami 2>&1 | head -5
+wrangler whoami 2>&1 | head -25
+wrangler pages project list 2>&1 | head -40
+# never cat full .env into chat; shape-audit STRIPE/BASE_URL only
+```
+
+**Vercel red flags:** FS queue under `data/*` dies between invocations; `localhost` COMFY is unreachable; long GPU polls blow serverless timeouts.
+
+Full pattern: `references/fs-backed-income-golive.md`
 
 ## Next.js 16 + Bun + Turbopack Deployment (Session 2026-05-10)
 

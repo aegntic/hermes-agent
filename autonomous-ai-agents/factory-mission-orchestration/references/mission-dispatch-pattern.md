@@ -28,4 +28,7 @@ The `context.md` should contain:
 - Uses custom planning models during proposal phase
 
 ## Important
-Never attempt to do the work directly in the current Hermes session when a mission is the correct path. The user has explicitly corrected this multiple times.
+Never attempt to do the work directly in the current Hermes session when a mission is the correct path — **unless** the user explicitly asks Hermes to take over, unstick, or finish a paused/stuck mission. Default remains: dispatch via droid with full context.
+
+## Stuck / frozen progress
+Alive `droid` PID + high CPU is not proof of progress. Check `state.json` (`paused`), tail `progress_log.jsonl`, and session cancel events. Prefer next READY feature (or Hermes takeover) over full re-dispatch. Details: `mission-stuck-diagnosis-takeover.md`.

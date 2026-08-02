@@ -160,10 +160,10 @@ Lighthouse, nft.storage, Pinata, web3.storage all require API keys or may be blo
 
 ## Hermes Sandbox Filesystem Note
 
-The `write_file` tool may write to a sandbox path that does NOT match the real filesystem. If a file does not appear at the expected path after `write_file`, write it directly via Python in `execute_code`:
+Write to a sandbox path that does NOT match the real filesystem. If a file does not appear at the expected path after `write_file`, write it directly via Python in `execute_code`:
 
 ```python
-with open('/home/user/path/file.sol', 'w') as f:
+with open('/tmp/example.sol', 'w') as f:
     f.write(content)
 ```
 

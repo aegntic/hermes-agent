@@ -147,11 +147,11 @@ Video generation takes 60-180s per clip. Poll every 15s. Timeout after 600s.
 
 ### Authentication
 
-KIE_API_KEY is in `~/AUTEUR/.env`. Auth via `Authorization: Bearer <key>`.
+KIE_API_KEY is in `~/AUTEUR/.env` (or wherever AUTEUR is installed). Auth via `Authorization: Bearer ***`
 
 ### Source of truth
 
-The canonical implementation is in `~/AUTEUR/auteur/providers/kie.py` — read it if the API changes.
+The canonical implementation is in `~/AUTEUR/auteur/providers/kie.py` (or wherever AUTEUR is installed) — read it if the API changes.
 
 ## FFmpeg Video Assembly Patterns
 
@@ -193,7 +193,7 @@ If MCP is unavailable, generate directly via KieProvider:
 
 ```python
 import asyncio, sys
-sys.path.insert(0, "/home/kt/AUTEUR")
+sys.path.insert(0, "/path/to/AUTEUR")
 from auteur.providers.kie import KieProvider
 from auteur.providers.base import GenerationRequest, GenerationType
 from auteur.prompt.optimizer import PromptOptimizer

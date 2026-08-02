@@ -839,17 +839,25 @@ For truly long-running agents (hours), consider a server-side orchestrator that 
 - [ ] Handle `.icloud` placeholder files (trigger download)
 - [ ] Use NSFileCoordinator for conflict-safe writes
 
+**Android Storage:**
+- [ ] Encrypted local vault (SQLCipher + Android Keystore) for sensitive data
+- [ ] Per-client isolation via foreign keys (FK to clients table, ON DELETE CASCADE)
+- [ ] Room/SQLCipher schema versioning with migration path
+- [ ] SharedPreferences/Keystore for session tokens, not plaintext files
+
 **Background Execution:**
 - [ ] Checkpoint/resume implemented for all agent sessions
 - [ ] State machine for agent lifecycle (idle, running, backgrounded, etc.)
 - [ ] Background task extension for critical saves (30 second window)
 - [ ] User-visible status for backgrounded agents
+- [ ] Android: WorkManager for periodic sync; Foreground Service for long-running agents
 
 **Permissions:**
 - [ ] Permissions requested only when needed, not at launch
 - [ ] Graceful degradation when permissions denied
 - [ ] Clear error messages with Settings deep links
 - [ ] Alternative paths when permissions unavailable
+- [ ] Android: SMS permissions (SEND/RECEIVE/READ) gated behind feature flag
 
 **Cost Awareness:**
 - [ ] Model tier matched to task complexity

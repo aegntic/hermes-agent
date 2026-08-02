@@ -7,7 +7,7 @@ license: MIT
 metadata:
   hermes:
     tags: [web3, wallet-integration, api-integration, production-ready, nextjs]
-    related_skills: [competitive-programmer, writing-plans, verification-before-completion]
+    related_skills: [competitive-programmer, writing-plans, verification-before-completion, android-production-hardening]
 ---
 
 # Sim-to-Production Conversion

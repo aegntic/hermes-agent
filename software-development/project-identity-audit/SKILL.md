@@ -118,10 +118,13 @@ When the reviewer approves and says to execute:
 ### Step 8 — Scope Separation
 
 Always separate:
-- **High-identity files** (agent instructions, constitution doc, agent prompts,
+- **High-identity files** (agent instructions, foundation doc, agent prompts,
   README header, provenance metadata) — in the manifest
 - **Mechanical rebrand sweep** (40+ files needing find-and-replace) —
-  flagged for follow-up, not in this manifest
+  flagged for follow-up, not in this manifest. When the user says
+  **execute** the sweep / "rename all instances", hand off to skill
+  `product-identifier-rename` (token table, replace order, path renames,
+  cloud vs local split).
 - **Operational files** (build system, Dockerfile, CI config) — explicitly
   marked NO CHANGE
 

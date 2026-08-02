@@ -52,6 +52,7 @@ python3 SKILL_DIR/scripts/domain_intel.py bulk example.com github.com --checks s
 - **Use `web_search`** for general research about what a domain/company does
 - **Use `web_extract`** to get the actual content of a webpage
 - **Use `terminal` with `curl -I`** for a simple "is this URL reachable" check
+- **Use this skill (stdlib fallback)** for bulk gallery image/media archiving when curating private reference datasets for image generation (ComfyUI/Flux etc.). See `references/gallery-media-download.md` (Wix high-res reconstruction, auto category folders by slug, resumable ThreadPool downloads — same urllib/concurrent primitives as the rest of the skill).
 
 | Task | Better tool | Why |
 |------|-------------|-----|

@@ -212,11 +212,63 @@ Quick self-review before moving to visual verification. Not all checks apply in 
 - Is there one strong visual anchor?
 - Can the page be understood by scanning headlines only?
 - Does each section have one job?
-- Are cards actually necessary where they are used?
-- Does motion improve hierarchy or atmosphere, or is it just there?
-- Would the design feel premium if all decorative shadows were removed?
-- Does the copy sound like the product, not like a prompt?
-- Does the new work match the existing design system? (Module C)
+---
+
+## Known Issues & Workarounds
+
+### Next.js App Router + CSS Modules (Production Note)
+
+**Problem:** The App Router's `next-flight-css-loader` can fail to process `.module.css` files, producing `ModuleParseError: Unexpected token` on the first CSS character.
+
+**Root cause:** Turbopack/Webpack integration with CSS modules in the App Router is still maturing. The loader expects a specific module format that can conflict with how Next.js 14+ processes CSS modules in Server Components vs Client Components.
+
+**Workaround:** Inline styles as typed objects using `CSSProperties`:
+
+```tsx
+import type { CSSProperties } from 'react'
+
+const styles = {
+  hero: {
+    textAlign: 'center' as const,
+    maxWidth: '720px',
+  } as CSSProperties,
+  // ...
+}
+
+// Usage
+<section style={styles.hero}>
+```
+
+**Why this works:**
+- Bypasses the CSS module loader entirely
+- Type-safe with `as const` for restricted values (`'center'`, `'flex-end'`, `'nowrap'`, `'uppercase'`)
+- No additional loader configuration needed
+- Works in both Server and Client Components
+- Tree-shakable and no runtime CSS injection
+
+**When to use:** Greenfield App Router projects, when CSS module loader errors appear, or when rapid iteration is needed without CSS build pipeline debugging.
+
+**Trade-off:** No automatic class name hashing, no CSS extraction for caching, larger bundle if styles are large. Acceptable for landing pages and marketing pages.
+
+### TypeScript Strict Mode + CSSProperties
+
+When using `CSSProperties` with TypeScript strict mode, restricted string values must be typed as `const`:
+
+```tsx
+// Wrong - TypeScript errors
+textAlign: 'center',
+flexDirection: 'column',
+whiteSpace: 'nowrap',
+textTransform: 'uppercase',
+
+// Correct
+textAlign: 'center' as const,
+flexDirection: 'column' as const,
+whiteSpace: 'nowrap' as const,
+textTransform: 'uppercase' as const,
+```
+
+This is because `CSSProperties` defines these as union types of literal strings (e.g., `'center' | 'left' | 'right'`), not plain `string`.
 
 ---
 

@@ -84,4 +84,7 @@ After reading the reference, apply those patterns to the user's specific context
 - `references/mobile-patterns.md` — iOS storage, checkpoint/resume, cost awareness
 - `references/self-modification.md` — Git-based evolution, guardrails
 - `references/refactoring-to-prompt-native.md` — Migrating existing code
+- `references/brik-pro-build-patterns.md` — Canvas runtime, live controller sync, internal git DAG for agent-evolved tools
+- `references/brik-pro-live-sync-and-git-dag.md` — Realized this session: onControllerChange lifting for live values, parentVersionId on LLM mutations + restore/fork, adding showcase subdir to restrictive ignore-everything .gitignore
+- `references/insidher-sms-architecture.md` — Native SMS agent with per-client isolation, device phone number, deposit flow, AnitaCore on-device auto-draft, SQLCipher vault (this session)
 </reference_index>

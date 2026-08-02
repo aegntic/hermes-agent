@@ -14,8 +14,8 @@ Create professional music video treatments and generate AI video using AUTEUR's 
 - Any project needing professional DP-level visual direction
 
 ## Prerequisites
-- AUTEUR installed at `/home/kt/AUTEUR` with venv
-- Always run AUTEUR scripts with `/home/kt/AUTEUR/.venv/bin/python3` (system python may miss `pydantic` and other deps)
+- AUTEUR installed (`pip install -e /path/to/AUTEUR` or `pip install auteur` if published)
+- Always run AUTEUR scripts with the venv python from the install location (system python may miss `pydantic` and other deps)
 - Kie.ai API key in `.env` (supports Kling 3.0, Veo 3.1, Runway Aleph, etc.)
 - Song file and lyrics
 

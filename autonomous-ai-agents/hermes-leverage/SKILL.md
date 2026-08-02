@@ -43,9 +43,11 @@ Each profile has its own config, skills, memory, and sessions.
 For long-running autonomous work:
 ```bash
 terminal(command="tmux new-session -d -s droid-worker 'hermes -w'")
-terminal(command="sleep 5 && tmux send-keys -t droid-worker 'Build the API' Enter")
+terminal(command="sleep 5 && tmux send-keys -t droid-worker -l 'Build the API' Enter")
 ```
 Use worktree mode (`-w`) when editing code to avoid git conflicts.
+
+**prompt_toolkit CLIs:** always `send-keys -l '…'` then `Enter`. Never `paste-buffer` (bracketed paste breaks multi-line Enter submit). Prove control while detached; attach Tilix only for a human-visible pane. Hermes TUI has no split API. See also skill `vibe-trading-ops` / `references/prompt-toolkit-tmux.md`.
 
 ## Recommended Patterns
 

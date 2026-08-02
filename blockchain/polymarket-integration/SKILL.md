@@ -309,29 +309,50 @@ DATABASE_URL="file:./dev.db"
 
 ---
 
-## ⚠ Filter Drift Pitfall (Session 2026-05-13)
+## ⚠ Filter Drift Pitfall (Session 2026-05-13, verified 2026-07-02)
 
 The `stealthscan.py` scanner has a **code-vs-docs mismatch** that produces false
-HIGH signals:
+HIGH signals. The bug is still latent in fresh copies of `stealthscan.py`; always
+re-verify after edits.
 
 - **Missing price range gate**: The documented filter `0.10 < yes_price < 0.90` is
   **not implemented in code**. Markets at 0.074 yes are flagged HIGH when they should
   be excluded as extreme long-shots.
 - **Threshold mismatch**: Docs say HIGH threshold is `deviation > 0.25`; code uses
   `> 0.30`.
+- **Missing legal/crime category**: Markets about sentencing/prisons fall through to
+  `other` because `CATEGORY_KEYWORDS` lacks a `legal_crime` bucket.
 
-**Fix in `stealthscan.py` scan():**
+**Fix in `stealthscan.py`:**
+
 ```python
-# Add before deviation check
+CATEGORY_KEYWORDS = {
+    # ...existing entries...
+    "legal_crime": [
+        "sentence", "prison", "verdict", "convict", "indict", "guilty",
+        "sentencing", "incarceration", "jail"
+    ],
+}
+
+# Inside scan() before the deviation check:
 if yes < 0.10 or yes > 0.90:
     continue
+
 # Align threshold to documented value
 if dev > 0.25:   # not 0.30
     signal = "HIGH"
 ```
 
-Without this fix, the scanner reports "2 HIGH signals" on the Weinstein sentencing
-pair (0.074–0.080 yes) which are noise — consensus pricing on a long-shot, not edge.
+**Verification recipe:**
+1. Run `python3 stealthscan.py` before the fix and note HIGH count.
+2. Apply the fix above.
+3. Re-run `python3 stealthscan.py`.
+4. Confirm HIGH count drops and the Weinstein/0.001-priced long-shots disappear.
+
+**Live verification 2026-07-02:** Before fix: 11 HIGH signals; after fix: 1 HIGH
+signal (`Will Haley Stevens win the 2026 Michigan Democratic Primary?`). The other
+10 were extreme long-shots priced near 0.001 that should have been filtered out.
+
 See [stealth-scan-patterns.md](references/stealth-scan-patterns.md) for full derivation.
 
 ---
@@ -1050,7 +1071,7 @@ Follow the **competitive-programmer** skill's phased approach:
   - Python subprocess+curl implementation pattern
 
 - **[stealthscan-session-2026-05-09.md](references/stealthscan-session-2026-05-09.md)** — Live scan results (200 markets, 2 HIGH edge signals), category keyword gap fix, threshold mismatch correction
-- **[stealthscan-session-2026-05-10.md](references/stealthscan-session-2026-05-10.md)** — Live scan results (200 markets, 2 HIGH signals, 0 candidates), operational "thin market" assessment
+- **[stealthscan-filter-drift-fix.md](references/stealthscan-filter-drift-fix.md)** — 2026-07-02 verification of the stealthscan.py code-vs-docs drift fix, including price gate, threshold alignment, and missing `legal_crime` category.
 - **[stealthtrace-syntax-fix.md](references/stealthtrace-syntax-fix.md)** — F-string syntax bug fix pattern for nested expressions in f-strings
 
 ---

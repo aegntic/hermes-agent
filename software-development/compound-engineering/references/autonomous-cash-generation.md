@@ -18,8 +18,8 @@ This pattern turns the full compound-engineering + Factory + MCP stack into real
 - **Stripe integration** (real checkout + webhook)
 - **delegation** (parallel pain discovery on Reddit/X)
 
-## Proven Pattern (Used in sovereign-operator)
-1. Create central OS repo (`sovereign-operator`)
+## Proven Pattern (Used in auto-sov-ops)
+1. Create central OS repo (`auto-sov-ops`)
 2. Build one core droid that scans pain → builds product → sells via X
 3. Use existing indexed projects as templates (yt-autonomous, polymarket-auto)
 4. Add real Stripe checkout + webhook early
@@ -32,7 +32,7 @@ This pattern turns the full compound-engineering + Factory + MCP stack into real
 - Not indexing existing projects before starting new ones
 
 ## References
-- `sovereign-operator` repo structure
+- `auto-sov-ops` repo structure
 - `cash-droid-core.py`
 - Stripe webhook implementation in `systems/stripe-integration/`
 - `references/autonomous-cash-generation.md` — detailed pattern for one-person 24-48h cash businesses

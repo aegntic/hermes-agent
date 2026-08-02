@@ -130,6 +130,14 @@ From 24 failure memories:
 - Implications of success
 - ANY communication suggesting completion/correctness
 
+**Complex platform skeleton / submission package (constrained env):**
+```
+✅ python3 simulation/luxe_sim.py   [full output + "All validated: True" + handoff counts]
+✅ python3 audit/sentinel_audit.py  [ "critical_high": [], "verdict": "PASS", signature ]
+❌ "App ready" / "simulation passes" (without pasting fresh run output)
+```
+Run the harnesses. Include stdout + exit. Then claim.
+
 ## The Bottom Line
 
 **No shortcuts for verification.**

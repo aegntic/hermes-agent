@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""
+recruit-app — Intuitive entry point for the recruitment engine (AEGIS).
+
+Usage:
+    recruit-app                    # Interactive menu
+    recruit-app init               # One-time setup (SMTP + CRM)
+    recruit-app assignment-hunt    # Stream A: Find hiring managers, win assignments
+    recruit-app candidate-search   # Stream B: Source candidates, fill roles
+    recruit-app dashboard          # Show pipeline status
+    recruit-app add-company        # Quick CRM company add
+    recruit-app discover           # Contact discovery (email/phone)
+    recruit-app draft              # Create outreach draft
+    recruit-app ad-write           # Write job ad
+"""
+
+import os
+import sys
+import subprocess
+from pathlib import Path
+
+ROOT = Path("/home/ae/AE/06_Kali")
+TOOLKIT = ROOT / "toolkit"
+RECRUIT = ROOT / "tools/recruit_engine"
+CASES = ROOT / "cases"
+SMTP_CONFIG = RECRUIT / "smtp_config.json"
+DB = RECRUIT / "recruit.db"
+
+
+def run(cmd: list[str], cwd: Path | None = None, capture: bool = True, stdin: str | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, cwd=cwd or ROOT, capture_output=capture, text=True, input=stdin)
+
+
+def check_prereqs() -> tuple[bool, list[str]]:
+    issues = []
+    if not DB.exists():
+        issues.append("CRM not initialized (run: recruit-app init)")
+    if not SMTP_CONFIG.exists():
+        issues.append("SMTP not configured (run: recruit-app init)")
+    else:
+        try:
+            import json
+            cfg = json.loads(SMTP_CONFIG.read_text())
+            if not cfg.get("password") or cfg["password"] == "YOUR_APP_PASSWORD_HERE":
+                issues.append("SMTP password is placeholder")
+        except Exception:
+            issues.append("SMTP config invalid")
+    return len(issues) == 0, issues
+
+
+def print_header(title: str):
+    print(f"\n{'='*60}")
+    print(f"  {title}")
+    print(f"{'='*60}\n")
+
+
+def cmd_init():
+    print_header("RECRUIT ENGINE — INITIAL SETUP")
+
+    if not SMTP_CONFIG.exists() or "YOUR_APP_PASSWORD_HERE" in SMTP_CONFIG.read_text():
+        print("📧 SMTP Configuration (Gmail App Password)")
+        print("   1. Enable 2FA on your Gmail account")
+        print("   2. Create App Password: https://myaccount.google.com/apppasswords")
+        print("   3. Name it 'recruit-engine'")
+        print("   4. Paste the 16-char password below\n")
+        email = input("   Gmail address: ").strip()
+        pw = input("   App Password (spaces OK): ").strip().replace(" ", "")
+        if len(pw) != 16:
+            print("❌ Password must be 16 chars")
+            sys.exit(1)
+        import json
+        config = {
+            "host": "smtp.gmail.com",
+            "port": 587,
+            "username": email,
+            "password": pw,
+            "from_addr": email,
+            "from_name": "Recruitment Bot",
+            "use_tls": True,
+        }
+        SMTP_CONFIG.write_text(json.dumps(config, indent=2))
+        os.chmod(SMTP_CONFIG, 0o600)
+        print("✅ SMTP config saved")
+    else:
+        print("✅ SMTP already configured")
+
+    if not DB.exists():
+        print("\n🗄️  Initializing CRM database...")
+        run(["uv", "run", "recruit", "crm", "init"], cwd=RECRUIT)
+        print("✅ CRM initialized")
+    else:
+        print("✅ CRM database exists")
+
+    print("\n🎉 Setup complete! Run 'recruit-app' to start.")
+
+
+def cmd_assignment_hunt():
+    print_header("STREAM A — ASSIGNMENT HUNT")
+    ok, issues = check_prereqs()
+    if not ok:
+        for i in issues:
+            print(f"  ⚠️  {i}")
+        print("\nRun 'recruit-app init' first")
+        return
+
+    title = input("Case title (e.g. 'Fintech Sales Lead Hunt'): ").strip()
+    if not title:
+        print("Title required")
+        return
+
+    print(f"\n📁 Creating case...")
+    result = run([str(TOOLKIT / "bin/new-case"), "--type", "assignment-hunt", title])
+    print(result.stdout)
+
+    case_dir = None
+    for line in result.stdout.split("\n"):
+        if line.strip().startswith("Path:"):
+            case_dir = Path(line.split("Path:")[1].strip())
+            break
+
+    if case_dir:
+        print(f"\n📋 Next steps in {case_dir.name}:")
+        print("   1. Edit scope:     nano scope/investigation-scope.md")
+        print("   2. Add companies:  recruit-app add-company")
+        print("   3. Discover contacts: recruit-app discover")
+        print("   4. Draft outreach: recruit-app draft")
+        print("   5. Verify phase:   ../../toolkit/bin/verify-phase --strict")
+
+
+def cmd_candidate_search():
+    print_header("STREAM B — CANDIDATE SEARCH")
+    ok, issues = check_prereqs()
+    if not ok:
+        for i in issues:
+            print(f"  ⚠️  {i}")
+        print("\nRun 'recruit-app init' first")
+        return
+
+    title = input("Case title (e.g. 'Senior Rust Engineer Search'): ").strip()
+    if not title:
+        print("Title required")
+        return
+
+    print(f"\n📁 Creating case...")
+    result = run([str(TOOLKIT / "bin/new-case"), "--type", "candidate-search", title])
+    print(result.stdout)
+
+    case_dir = None
+    for line in result.stdout.split("\n"):
+        if line.strip().startswith("Path:"):
+            case_dir = Path(line.split("Path:")[1].strip())
+            break
+
+    if case_dir:
+        print(f"\n📋 Next steps in {case_dir.name}:")
+        print("   1. Edit scope:     nano scope/investigation-scope.md")
+        print("   2. Write job ad:   recruit-app ad-write")
+        print("   3. Source cands:   recruit-app discover")
+        print("   4. Draft pitches:  recruit-app draft")
+        print("   5. Verify phase:   ../../toolkit/bin/verify-phase --strict")
+
+
+def cmd_dashboard():
+    print_header("PIPELINE DASHBOARD")
+
+    cases = sorted(CASES.glob("20*/")) if CASES.exists() else []
+    print(f"📁 Cases: {len(cases)}")
+    for c in cases[-5:]:
+        print(f"   - {c.name}")
+
+    if DB.exists():
+        print("\n🗄️  CRM:")
+        try:
+            result = run(["uv", "run", "recruit", "crm", "list", "companies"], cwd=RECRUIT, capture=True)
+            if result.stdout.strip():
+                lines = result.stdout.strip().split("\n")
+                print(f"   Companies: {max(0, len(lines)-3)}")
+            result = run(["uv", "run", "recruit", "crm", "list", "assignments"], cwd=RECRUIT, capture=True)
+            if result.stdout.strip():
+                lines = result.stdout.strip().split("\n")
+                print(f"   Assignments: {max(0, len(lines)-3)}")
+            result = run(["uv", "run", "recruit", "crm", "list", "candidates"], cwd=RECRUIT, capture=True)
+            if result.stdout.strip():
+                lines = result.stdout.strip().split("\n")
+                print(f"   Candidates: {max(0, len(lines)-3)}")
+            result = run(["uv", "run", "recruit", "crm", "list", "outreach_log"], cwd=RECRUIT, capture=True)
+            if result.stdout.strip():
+                lines = result.stdout.strip().split("\n")
+                sent = sum(1 for l in lines if "sent" in l)
+                print(f"   Outreach sent: {sent}")
+        except Exception:
+            pass
+
+    if SMTP_CONFIG.exists():
+        import json
+        cfg = json.loads(SMTP_CONFIG.read_text())
+        print(f"\n📧 SMTP: {cfg.get('username', 'configured')} ✅")
+    else:
+        print("\n📧 SMTP: not configured")
+
+
+def cmd_add_company():
+    ok, issues = check_prereqs()
+    if not ok:
+        print("Run 'recruit-app init' first")
+        return
+    name = input("Company name: ").strip()
+    domain = input("Domain (e.g. acme.com): ").strip()
+    sector = input("Sector: ").strip()
+    if not name:
+        print("Name required")
+        return
+    result = run(["uv", "run", "recruit", "crm", "add-company", "--name", name, "--domain", domain or "", "--sector", sector or ""], cwd=RECRUIT)
+    print(result.stdout)
+
+
+def cmd_discover():
+    ok, issues = check_prereqs()
+    if not ok:
+        print("Run 'recruit-app init' first")
+        return
+    name = input("Person name: ").strip()
+    company = input("Company: ").strip()
+    domain = input("Domain: ").strip()
+    if not name:
+        print("Name required")
+        return
+    result = run(["uv", "run", "recruit", "discover", "--name", name, "--company", company, "--domain", domain], cwd=RECRUIT)
+    print(result.stdout)
+
+
+def cmd_draft():
+    ok, issues = check_prereqs()
+    if not ok:
+        print("Run 'recruit-app init' first")
+        return
+    print("Templates: hiring_manager_pitch, candidate_pitch, positive_response_reply")
+    t = input("Template: ").strip() or "hiring_manager_pitch"
+    person = input("Person ID (from CRM): ").strip()
+    role = input("Role title: ").strip()
+    company = input("Company name: ").strip()
+    sender = input("Your name (sender): ").strip()
+    if not all([person, role, company, sender]):
+        print("All fields required")
+        return
+    result = run(["uv", "run", "recruit", "draft", "--template", t, "--person", person, "--role", role, "--company", company, "--sender", sender], cwd=RECRUIT)
+    print(result.stdout)
+
+
+def cmd_ad_write():
+    ok, issues = check_prereqs()
+    if not ok:
+        print("Run 'recruit-app init' first")
+        return
+    title = input("Job title: ").strip()
+    company = input("Company: ").strip()
+    location = input("Location (e.g. Remote): ").strip()
+    reqs = input("Requirements file (path) or 'prompt': ").strip()
+    cmd = ["uv", "run", "recruit", "ad", "write", "--title", title, "--company", company, "--location", location]
+    if reqs and reqs != "prompt":
+        cmd += ["--requirements-file", reqs]
+    result = run(cmd, cwd=RECRUIT)
+    print(result.stdout)
+
+
+def interactive_menu():
+    while True:
+        ok, issues = check_prereqs()
+        print_header("RECRUIT ENGINE")
+        if not ok:
+            print("⚠️  Setup incomplete:")
+            for i in issues:
+                print(f"   - {i}")
+            print("   → Run: recruit-app init\n")
+
+        print("  1) init              — One-time setup (SMTP + CRM)")
+        print("  2) assignment-hunt   — Stream A: Find hiring managers, win assignments")
+        print("  3) candidate-search  — Stream B: Source candidates, fill roles")
+        print("  4) dashboard         — Show pipeline status")
+        print("  5) add-company       — Quick CRM company add")
+        print("  6) discover          — Contact discovery (email/phone)")
+        print("  7) draft             — Create outreach draft")
+        print("  8) ad-write          — Write job ad")
+        print("  0) exit")
+        choice = input("\n> ").strip()
+
+        if choice == "1":
+            cmd_init()
+        elif choice == "2":
+            cmd_assignment_hunt()
+        elif choice == "3":
+            cmd_candidate_search()
+        elif choice == "4":
+            cmd_dashboard()
+        elif choice == "5":
+            cmd_add_company()
+        elif choice == "6":
+            cmd_discover()
+        elif choice == "7":
+            cmd_draft()
+        elif choice == "8":
+            cmd_ad_write()
+        elif choice == "0":
+            print("Bye!")
+            break
+        else:
+            print("Invalid choice")
+
+
+def main():
+    if len(sys.argv) == 1:
+        interactive_menu()
+    elif sys.argv[1] == "init":
+        cmd_init()
+    elif sys.argv[1] == "assignment-hunt":
+        cmd_assignment_hunt()
+    elif sys.argv[1] == "candidate-search":
+        cmd_candidate_search()
+    elif sys.argv[1] == "dashboard":
+        cmd_dashboard()
+    elif sys.argv[1] == "add-company":
+        cmd_add_company()
+    elif sys.argv[1] == "discover":
+        cmd_discover()
+    elif sys.argv[1] == "draft":
+        cmd_draft()
+    elif sys.argv[1] == "ad-write":
+        cmd_ad_write()
+    else:
+        print(f"Unknown command: {sys.argv[1]}")
+        print("Try: recruit-app, recruit-app init, recruit-app assignment-hunt, recruit-app candidate-search, recruit-app dashboard")
+
+
+if __name__ == "__main__":
+    main()
